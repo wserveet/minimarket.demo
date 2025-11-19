@@ -1,49 +1,24 @@
 import time
-#Motor
-Durum = True
-Durum_Proses = True
-sifre=open("pin.txt","r")
-c=sifre.read()
-file=open("tarixce.txt","w")
-def print_slow(text, delay=0.25):
 
-    for char in text:
-        print(char, end="", flush=True)
-        time.sleep(delay)
-    print()
+# --- Fayllar ---
+with open("pin.txt", "r") as f:
+    REAL_PIN = f.read().strip()
 
-#Market Funksiyalari
-
-
-
-
-#Security
-#PIN=3131
-deneme=3
-
-
-
-
-
-#Mehsullar
+history = []
 market = {
     "products": [
-        # Tshirtler
-        {"id": 1001, "name": "T-shirt Siyah", "price": 50, "stock": 0
-         },
+        {"id": 1001, "name": "T-shirt Siyah", "price": 50, "stock": 0},
         {"id": 1002, "name": "T-shirt Beyaz", "price": 45, "stock": 5},
         {"id": 1003, "name": "T-shirt Kırmızı", "price": 55, "stock": 5},
         {"id": 1004, "name": "T-shirt Mavi", "price": 60, "stock": 5},
         {"id": 1005, "name": "T-shirt Yeşil", "price": 50, "stock": 5},
 
-        # Pantolonlar
         {"id": 2001, "name": "Pantolon Siyah", "price": 120, "stock": 5},
         {"id": 2002, "name": "Pantolon Mavi", "price": 130, "stock": 5},
         {"id": 2003, "name": "Pantolon Gri", "price": 125, "stock": 5},
         {"id": 2004, "name": "Pantolon Kahverengi", "price": 140, "stock": 5},
         {"id": 2005, "name": "Pantolon Lacivert", "price": 135, "stock": 5},
 
-        # Ayakkabılar
         {"id": 3001, "name": "Ayakkabı Siyah", "price": 200, "stock": 5},
         {"id": 3002, "name": "Ayakkabı Beyaz", "price": 210, "stock": 5},
         {"id": 3003, "name": "Ayakkabı Kahverengi", "price": 220, "stock": 5},
@@ -52,133 +27,127 @@ market = {
     ]
 }
 
-# Favoriler ve Sepet
-favorites = []  # Ürün id'lerini tutacak
-sebet = {}       # {product_id: quantity}
+favorites = []
+sebet = {}
+deneme = 3
 
 
-while Durum:
-    PIN=input("PIN i daxil edin : " )
-    if PIN == c :
-        while Durum_Proses:
-            print_slow("-------------------------------",delay=0.25)
-            print("Əsas Səhifə")
-            print("""                     1) Kateqoriyalar 
-                    2) Səbətim (gözləyənlər) 
-                    3) Favoritlərim 
-                    4) Tarixçə 
-                    5) Settings (şifrəni dəyiş) 
-                    6) Balansımı göstər 
-                    0) Çıxış """)
-            #Prosesler
-            proses=int(input("Proses i daxil edin : "))
-            if proses == 1 :
-                file.write("kateqoriyalar,")
-                for product in market["products"]:
-                    print(
-                        f"ID: {product['id']} | Ürün: {product['name']} | Fiyat: {product['price']} | Stok: {product['stock']}")
-                while True:
-                    print("B--Sebete elave et | F--Favorilere elave et | X--Geri")
-                    prosesM = input("Proses i daxil edin : ").lower()
-
-                    if prosesM == "b":
-                        print_slow("----Gözləyin----------", delay=0.2)
-                        elave_et = int(input("Məhsulun ID'sini daxil edin : "))
-                        urun = next((p for p in market["products"] if p["id"] == elave_et), None)
-
-                        if urun:  # ürün bulunduysa
-                            if urun["stock"] > 0:
-                                sebet[elave_et] = sebet.get(elave_et, 0) + 1
-                                urun["stock"] -= 1  # stoktan 1 düş
-                                print(f"{urun['name']} səbətə əlavə olundu. Qalan stok: {urun['stock']}")
-                            else:
-                                print("Bu məhsul stokda yoxdur!")
-                                continue
-                        else:
-                            print("Yanlış ID daxil etdiniz.")
+def slow(text, d=0.02):
+    for c in text:
+        print(c, end="", flush=True)
+        time.sleep(d)
+    print()
 
 
+# --- PIN QAPI ---
+while True:
+    PIN = input("PIN daxil edin: ")
+    if PIN == REAL_PIN:
+        break
+    deneme -= 1
+    if deneme == 0:
+        print("Hesab bloklandı!")
+        exit()
+    print(f"Yanlış PIN! Qalan cəhd: {deneme}")
 
 
-                    elif prosesM == "f":
-                        elave_et = int(input("Məhsulun ID'sini daxil edin : "))
-                        if elave_et not in favorites:
-                            favorites.append(elave_et)
-                            print(f"{elave_et} ID-li məhsul favoritlərə əlavə olundu.")
-                        else:
-                            print("Bu məhsul artıq favoritlərdədir.")
-                        continue
+# --- ƏSAS MENYU ---
+while True:
+    slow("\n--- Əsas Səhifə ---", 0.01)
+    print("""
+1) Kateqoriyalar
+2) Səbət
+3) Favoritlər
+4) Tarixçə
+5) Şifrəni dəyiş
+0) Çıxış
+""")
 
+    sec = input("Seçim: ")
 
-                    elif prosesM == "x":
-                        print_slow("Əsas səhifəyə qayıdılır...", delay=0.25)
-                        break
-                    else:
-                        print("Proses i düzgün daxil edin! Yenidən cəhd edin.")
-            elif proses == 2 :
-                file.write("Səbətiniz,")
-                print("Səbətiniz:")
-                if not sebet:
-                    print("Səbətiniz boştur")
+    # --- Kateqoriyalar ---
+    if sec == "1":
+        history.append("Kateqoriyalar")
+        for p in market["products"]:
+            print(f"ID:{p['id']} | {p['name']} | {p['price']} AZN | Stok:{p['stock']}")
+
+        while True:
+            kom = input("(B) Səbətə əlavə | (F) Favorit | (X) Geri: ").lower()
+            if kom == "x":
+                break
+
+            try:
+                pid = int(input("Məhsul ID: "))
+            except:
+                print("Yanlış ID!")
+                continue
+
+            product = next((p for p in market["products"] if p["id"] == pid), None)
+            if not product:
+                print("Məhsul tapılmadı.")
+                continue
+
+            if kom == "b":
+                if product["stock"] > 0:
+                    sebet[pid] = sebet.get(pid, 0) + 1
+                    product["stock"] -= 1
+                    print("Səbətə əlavə edildi.")
                 else:
-                    for product_id, quantity in sebet.items():
-                        for product in market["products"]:
-                            if product["id"] == product_id:
-                                print(
-                                    f"{product['name']} | Qiymət: {product['price']} | Say: {quantity} | Ümumi: {product['price'] * quantity}"
-                                )
-            elif proses == 3 :
-                file.write("Favorileriniz")
-                print(" Favorileriniz:")
+                    print("Stock yoxdur!")
 
-                if not favorites:
-                    print("Favorileriniz boş ")
+            elif kom == "f":
+                if pid not in favorites:
+                    favorites.append(pid)
+                    print("Favoritlərə əlavə edildi.")
                 else:
-                    for fav_id in favorites:
-                        product = next((p for p in market["products"] if p["id"] == fav_id), None)
-                        if product:
-                            print(f"{product['name']} | Qiymət: {product['price']}")
-                        else:
-                            print(f"ID {fav_id} tapılmadı.")
-            elif proses == 4 :
-                print(" Tarixce ")
+                    print("Artıq favoritdədir.")
 
-                s=file.read()
-                print(s)
-                # PINI BREAKDEN DUZELT
-            elif proses == 5:
-                file.write("pin deyisme")
-                print("pininizi daxil edin:")
-                oldpin=int(input("sifrenizi daxil edin"))
-                if oldpin==PIN:
+    # --- Səbət ---
+    elif sec == "2":
+        history.append("Səbət")
+        print("\n--- Səbətiniz ---")
+        if not sebet:
+            print("Səbət boşdur.")
+        else:
+            for pid, q in sebet.items():
+                prod = next(p for p in market["products"] if p["id"] == pid)
+                print(f"{prod['name']} | Qiymət: {prod['price']} | Say: {q} | Ümumi: {prod['price'] * q}")
 
-                    with open("pin.txt", "w") as c:
-                        pass
-                        newpin = int(input())
-                        c.write(newpin)
-                else:
-                    break
+    # --- Favoritlər ---
+    elif sec == "3":
+        history.append("Favoritlər")
+        print("\n--- Favoritlər ---")
+        if not favorites:
+            print("Boşdur.")
+        else:
+            for pid in favorites:
+                prod = next(p for p in market["products"] if p["id"] == pid)
+                print(f"{prod['name']} | {prod['price']} AZN")
 
+    # --- Tarixçə ---
+    elif sec == "4":
+        print("\n--- Tarixçə ---")
+        if not history:
+            print("Tarixçə boşdur.")
+        else:
+            for h in history:
+                print("-", h)
 
+    # --- Şifrəni dəyiş ---
+    elif sec == "5":
+        old = input("Köhnə PIN: ")
+        if old == REAL_PIN:
+            new = input("Yeni PIN: ")
+            with open("pin.txt", "w") as f:
+                f.write(new)
+            REAL_PIN = new
+            print("PIN yeniləndi.")
+        else:
+            print("Yanlış PIN!")
 
+    elif sec == "0":
+        print("Çıxılır...")
+        break
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    else :
-        deneme=deneme - 1
-        if deneme == 0 :
-            Durum = False
+    else:
+        print("Yanlış seçim!")
